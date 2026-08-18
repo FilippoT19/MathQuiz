@@ -36,15 +36,17 @@ export async function getOverviewStats(): Promise<OverviewStats> {
     .limit(5);
   if (itemStatsError) throw new Error(itemStatsError.message);
 
-  const weakestItems = (itemStats ?? []).map((row) => {
-    const item = (Array.isArray(row.items) ? row.items[0] : row.items) as { title: string } | null;
-    return {
-      itemId: row.item_id,
-      title: item?.title ?? "—",
-      avgScore: row.avg_score,
-      attemptsCount: row.attempts_count,
-    };
-  });
+  const weakestItems = (itemStats ?? [])
+    .filter((row): row is typeof row & { item_id: string } => row.item_id !== null)
+    .map((row) => {
+      const item = (Array.isArray(row.items) ? row.items[0] : row.items) as { title: string } | null;
+      return {
+        itemId: row.item_id,
+        title: item?.title ?? "—",
+        avgScore: row.avg_score ?? 0,
+        attemptsCount: row.attempts_count ?? 0,
+      };
+    });
 
   const { data: sessions, error: sessionsError } = await supabase
     .from("quiz_sessions")
@@ -127,9 +129,9 @@ export async function getCategoryBreakdown(): Promise<CategoryBreakdown[]> {
     const name = category?.name ?? "Senza categoria";
 
     const bucket = byCategory.get(name) ?? { attempts: 0, correct: 0, scoreSum: 0 };
-    bucket.attempts += row.attempts_count;
-    bucket.correct += row.correct_count;
-    bucket.scoreSum += row.avg_score * row.attempts_count;
+    bucket.attempts += row.attempts_count ?? 0;
+    bucket.correct += row.correct_count ?? 0;
+    bucket.scoreSum += (row.avg_score ?? 0) * (row.attempts_count ?? 0);
     byCategory.set(name, bucket);
   }
 
@@ -183,13 +185,19 @@ export async function getListStats(listId: string): Promise<ListStatsDetail> {
       title: item?.title ?? "—",
       attemptsCount: stat?.attempts_count ?? 0,
       avgScore: stat?.avg_score ?? 0,
-      accuracy: stat ? stat.correct_count / stat.attempts_count : 0,
+      accuracy:
+        stat && stat.correct_count !== null && stat.attempts_count
+          ? stat.correct_count / stat.attempts_count
+          : 0,
     };
   });
 
   const totalAttempts = items.reduce((sum, i) => sum + i.attemptsCount, 0);
-  const totalCorrect = (itemStats ?? []).reduce((sum, s) => sum + s.correct_count, 0);
-  const scoreSum = (itemStats ?? []).reduce((sum, s) => sum + s.avg_score * s.attempts_count, 0);
+  const totalCorrect = (itemStats ?? []).reduce((sum, s) => sum + (s.correct_count ?? 0), 0);
+  const scoreSum = (itemStats ?? []).reduce(
+    (sum, s) => sum + (s.avg_score ?? 0) * (s.attempts_count ?? 0),
+    0
+  );
 
   return {
     listId,

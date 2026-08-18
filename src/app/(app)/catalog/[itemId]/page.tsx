@@ -51,16 +51,19 @@ export default async function ItemDetailPage({
           </span>
         </div>
 
-        {stats && (
+        {stats && stats.attempts_count ? (
           <div className="grid grid-cols-3 gap-3">
             <MiniStat label="Tentativi" value={String(stats.attempts_count)} />
             <MiniStat
               label="Precisione"
-              value={`${Math.round((stats.correct_count / stats.attempts_count) * 100)}%`}
+              value={`${Math.round(((stats.correct_count ?? 0) / stats.attempts_count) * 100)}%`}
             />
-            <MiniStat label="Punteggio medio" value={`${Math.round(stats.avg_score * 100)}%`} />
+            <MiniStat
+              label="Punteggio medio"
+              value={`${Math.round((stats.avg_score ?? 0) * 100)}%`}
+            />
           </div>
-        )}
+        ) : null}
 
         {lists && lists.length > 0 ? (
           <form action={addItemToListForm} className="flex gap-2">
