@@ -59,6 +59,9 @@ export const unitCompositionDefinition: AnswerTypeDefinition<
   formatCorrectAnswer(config) {
     return formatExponents(config.target_exponents);
   },
+  revealAnswer(config) {
+    return { text: formatExponents(config.target_exponents) };
+  },
   grade(config, _params, answer, mode) {
     const target = config.target_exponents;
     const submitted = answer.exponents;

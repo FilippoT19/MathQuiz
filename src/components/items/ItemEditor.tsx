@@ -18,7 +18,7 @@ export interface ItemEditorInitial {
   description: string;
   categoryId: string;
   latexBody: string;
-  answerType: "numeric" | "numeric_digits" | "unit_composition";
+  answerType: "numeric" | "numeric_digits" | "unit_composition" | "reference";
   answerConfig: Record<string, unknown>;
 }
 
@@ -62,6 +62,8 @@ export function ItemEditor({
     (initialConfig.target_exponents as Partial<Record<BaseUnit, number>> | undefined) ?? {}
   );
 
+  const [referenceLatex, setReferenceLatex] = useState(String(initialConfig.reference_latex ?? ""));
+
   function toggleUnit(unit: BaseUnit) {
     setAllowedUnits((prev) =>
       prev.includes(unit) ? prev.filter((u) => u !== unit) : [...prev, unit]
@@ -85,9 +87,14 @@ export function ItemEditor({
         prompt_template: promptTemplate || undefined,
       };
     }
+    if (answerType === "unit_composition") {
+      return {
+        target_exponents: targetExponents,
+        allowed_units: allowedUnits,
+      };
+    }
     return {
-      target_exponents: targetExponents,
-      allowed_units: allowedUnits,
+      reference_latex: referenceLatex,
     };
   }
 
@@ -181,6 +188,7 @@ export function ItemEditor({
           <option value="numeric">Numerico</option>
           <option value="numeric_digits">Sequenza di cifre</option>
           <option value="unit_composition">Composizione unità SI</option>
+          <option value="reference">Riferimento simbolico</option>
         </select>
       </div>
 
@@ -265,6 +273,32 @@ export function ItemEditor({
               value={{ exponents: targetExponents }}
               onChange={(a) => setTargetExponents(a.exponents)}
             />
+          </div>
+        </div>
+      )}
+
+      {answerType === "reference" && (
+        <div className="space-y-3 rounded-xl border border-neutral-200 p-4 dark:border-neutral-800">
+          <p className="text-xs text-neutral-500">
+            Usa la &quot;Formula (LaTeX)&quot; qui sopra per il solo lato sinistro/prompt (es.{" "}
+            <span className="font-mono">\sin(a+b) = \,?</span>), e la risposta qui sotto per il
+            lato destro che verrà rivelato.
+          </p>
+          <div>
+            <label className="block text-xs font-medium text-neutral-500">
+              Risposta da rivelare (LaTeX)
+            </label>
+            <input
+              value={referenceLatex}
+              onChange={(e) => setReferenceLatex(e.target.value)}
+              className="mt-1 w-full rounded-lg border border-neutral-300 bg-transparent px-3 py-2 font-mono text-sm outline-none focus:border-neutral-500 dark:border-neutral-700"
+              placeholder="\sin a \cos b + \cos a \sin b"
+            />
+            {referenceLatex && (
+              <div className="mt-2 rounded-lg border border-neutral-200 px-4 py-4 text-center text-xl dark:border-neutral-800">
+                <Latex display>{referenceLatex}</Latex>
+              </div>
+            )}
           </div>
         </div>
       )}

@@ -28,8 +28,21 @@ export interface AnswerTypeDefinition<TConfig = any, TParams = any, TAnswer = an
    * keypad needs to render (e.g. `allowed_units`). The full config contains
    * the answer key, so the server must never send it to the client while a
    * question is active — only this projection is sent to the quiz runner.
+   *
+   * Deliberate exception: `reference` returns the answer key itself here,
+   * because for that type the reveal-then-self-report interaction *is* the
+   * question — there is no separate secret to protect, unlike every other
+   * type where a number must stay server-side until graded.
    */
   publicConfig(config: TConfig): Record<string, unknown>;
+  /**
+   * A canonical, always-safe-to-show answer for the "Learn" feature — item
+   * detail pages and list flashcard mode, outside any quiz session. Unlike
+   * `formatCorrectAnswer`, this has no `params` (no quiz session exists yet),
+   * so parametrized types show their broadest/most complete form instead of
+   * a session-specific instance.
+   */
+  revealAnswer(config: TConfig): { latex?: string; text?: string };
 }
 
 export function clamp01(value: number): number {

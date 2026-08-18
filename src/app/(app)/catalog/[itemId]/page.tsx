@@ -1,15 +1,18 @@
 import Link from "next/link";
 import { AppHeader } from "@/components/layout/AppHeader";
 import { Latex } from "@/components/Latex";
+import { RevealButton } from "@/components/learn/RevealButton";
 import { getItem, getItemStats } from "@/lib/catalog/queries";
 import { addItemToListForm } from "@/lib/lists/actions";
 import { deleteItem } from "@/lib/items/actions";
 import { createClient } from "@/lib/supabase/server";
+import { getAnswerTypeDefinition } from "@/lib/answer-types";
 
 const ANSWER_TYPE_LABELS: Record<string, string> = {
   numeric: "Numerico",
   numeric_digits: "Sequenza di cifre",
   unit_composition: "Composizione unità SI",
+  reference: "Riferimento simbolico",
 };
 
 export default async function ItemDetailPage({
@@ -30,6 +33,7 @@ export default async function ItemDetailPage({
   ]);
 
   const isOwn = item.owner_id === user?.id;
+  const reveal = getAnswerTypeDefinition(item.answer_type).revealAnswer(item.answer_config);
 
   return (
     <div>
@@ -50,6 +54,8 @@ export default async function ItemDetailPage({
             {ANSWER_TYPE_LABELS[item.answer_type] ?? item.answer_type}
           </span>
         </div>
+
+        <RevealButton latex={reveal.latex} text={reveal.text} />
 
         {stats && stats.attempts_count ? (
           <div className="grid grid-cols-3 gap-3">

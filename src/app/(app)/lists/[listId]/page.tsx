@@ -39,12 +39,18 @@ export default async function ListDetailPage({
             Avvia quiz
           </Link>
           <Link
-            href={`/lists/${listId}/add`}
+            href={`/lists/${listId}/learn`}
             className="flex-1 rounded-lg border border-neutral-300 py-2.5 text-center text-sm font-medium dark:border-neutral-700"
           >
-            + Aggiungi elementi
+            Studia (senza voto)
           </Link>
         </div>
+        <Link
+          href={`/lists/${listId}/add`}
+          className="block rounded-lg border border-dashed border-neutral-300 py-2.5 text-center text-sm font-medium text-neutral-500 dark:border-neutral-700"
+        >
+          + Aggiungi elementi
+        </Link>
 
         <ul className="space-y-2">
           {(listItems ?? []).map((li) => {

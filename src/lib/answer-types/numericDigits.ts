@@ -39,6 +39,9 @@ export const numericDigitsDefinition: AnswerTypeDefinition<DigitsConfig, DigitsP
   formatCorrectAnswer(config, params) {
     return config.reference_value.slice(0, params.digit_length);
   },
+  revealAnswer(config) {
+    return { text: config.reference_value.slice(0, config.digit_length_max) };
+  },
   grade(config, params, answer, mode) {
     const target = config.reference_value.slice(0, params.digit_length);
 

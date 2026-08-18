@@ -29,6 +29,9 @@ export const numericDefinition: AnswerTypeDefinition<NumericConfig, NumericParam
   formatCorrectAnswer(config) {
     return String(config.correct_value);
   },
+  revealAnswer(config) {
+    return { text: String(config.correct_value) };
+  },
   grade(config, _params, answer, mode) {
     const diff = Math.abs(answer.value - config.correct_value);
     const isCorrect = diff <= config.tolerance;

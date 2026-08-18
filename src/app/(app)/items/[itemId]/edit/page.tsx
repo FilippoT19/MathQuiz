@@ -21,7 +21,11 @@ export default async function EditItemPage({
           description: item.description ?? "",
           categoryId: item.category_id ?? "",
           latexBody: item.latex_body,
-          answerType: item.answer_type as "numeric" | "numeric_digits" | "unit_composition",
+          answerType: item.answer_type as
+            | "numeric"
+            | "numeric_digits"
+            | "unit_composition"
+            | "reference",
           answerConfig: item.answer_config as Record<string, unknown>,
         }}
         onSubmit={updateItem.bind(null, itemId)}
